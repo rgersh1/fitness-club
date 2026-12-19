@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:${POSTGRES_VERSION:-17}-alpine
+    container_name: fitness-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER:     ${POSTGRES_USER:-student}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-student}
+      POSTGRES_DB:       ${DB_NAME:-r.gershgorin}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --lc-collate=C --lc-ctype=C"
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-student} -d ${DB_NAME:-r.gershgorin
+      }"]
+      interval: 3s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    command: >
+      postgres
+        -c shared_preload_libraries=btree_gist
+        -c log_statement=all
+        -c log_timezone=UTC
+        -c timezone=Europe/Moscow
+
+volumes:
+  pgdata:
+    name: fitness-pgdata
