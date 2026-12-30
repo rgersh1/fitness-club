@@ -17,8 +17,8 @@
 select gc.class_id,
        gc.title,
        gc.starts_at,
-       t.last_name                  as trainer,
-       count(cb.booking_id)         as booked_count,
+       t.last_name as trainer,
+       count(cb.booking_id) as booked_count,
        gc.capacity
 from group_class as gc
 join trainer as t using (trainer_id)

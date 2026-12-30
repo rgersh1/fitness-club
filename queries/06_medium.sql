@@ -14,9 +14,9 @@
 -- =========================================================
 
 select plan_type,
-       count(*)                as sold_count,
-       sum(price)              as total_revenue,
-       round(avg(price), 2)    as avg_price
+       count(*) as sold_count,
+       sum(price) as total_revenue,
+       round(avg(price), 2) as avg_price
 from membership
 where is_paid
 group by plan_type

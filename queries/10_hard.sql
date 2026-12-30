@@ -15,8 +15,8 @@
 
 with monthly as (
     select date_trunc('month', m.starts_at)::date as month,
-           count(*)            as memberships_sold,
-           sum(m.price)        as revenue
+           count(*) as memberships_sold,
+           sum(m.price) as revenue
     from membership as m
     where m.is_paid
       and m.starts_at >= (date_trunc('month', current_date) - interval '5 month')
@@ -25,8 +25,7 @@ with monthly as (
 select month,
        memberships_sold,
        revenue,
-       sum(revenue) over (order by month
-                          rows between unbounded preceding and current row)
+       sum(revenue) over (order by month rows between unbounded preceding and current row)
            as cumulative_revenue
 from monthly
 order by month;
